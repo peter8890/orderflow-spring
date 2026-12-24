@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>تسجيل الدخول · OrderFlow</title>
+    <link rel="stylesheet" th:href="@{/lib/bootstrap/bootstrap.rtl.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/site.css}"/>
+</head>
+<body class="auth-body">
+<div class="auth-shell">
+    <section class="auth-form-side">
+        <div class="auth-card">
+            <div class="brand auth-brand">
+                <div class="brand-mark">OF</div>
+                <div class="brand-text">
+                    <strong>OrderFlow</strong>
+                    <span>إدارة الطلبات والمخزون</span>
+                </div>
+            </div>
+            <h2>تسجيل الدخول</h2>
+            <p class="muted">ادخل إلى لوحة التحكم لمتابعة الطلبات والمخزون.</p>
+
+            <div class="alert alert-danger soft-alert" th:if="${param.error}">البريد الإلكتروني أو كلمة المرور غير صحيحة.</div>
+            <div class="alert alert-success soft-alert" th:if="${param.logout}">تم تسجيل الخروج بنجاح.</div>
+
+            <form th:action="@{/login}" method="post">
+                <label class="field">
+                    <span>البريد الإلكتروني</span>
+                    <input type="email" name="username" dir="ltr" placeholder="admin@orderflow.local" required/>
+                </label>
+                <label class="field">
+                    <span>كلمة المرور</span>
+                    <input type="password" name="password" dir="ltr" placeholder="••••••••" required/>
+                </label>
+                <button type="submit" class="btn btn-primary btn-block">دخول</button>
+            </form>
+
+            <div class="demo-hint">
+                حساب تجريبي: <code dir="ltr">admin@orderflow.local</code> / <code dir="ltr">Admin@123</code>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-hero">
+        <div class="hero-inner">
+            <span class="hero-badge">نظام متكامل</span>
+            <h2>كل طلباتك ومخزونك في شاشة واحدة</h2>
+            <p>متابعة الطلبات من الإنشاء حتى التسليم، وتنبيهات فورية للأصناف التي تحتاج إعادة طلب.</p>
+            <ul class="hero-list">
+                <li>لوحة مؤشرات بإيرادات آخر ٣٠ يوماً</li>
+                <li>إدارة حالات الطلب خطوة بخطوة</li>
+                <li>خصم تلقائي من المخزون عند البيع</li>
+                <li>سجل عملاء بقيمة كل عميل</li>
+            </ul>
+        </div>
+    </section>
+</div>
+</body>
+</html>

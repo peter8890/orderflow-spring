@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('العملاء','قاعدة العملاء وقيمة كل عميل','customers',~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="card">
+    <div class="toolbar">
+        <div class="toolbar-title">
+            <h3>سجل العملاء</h3>
+            <p><span th:text="${#lists.size(rows)}">0</span> عميل مسجل</p>
+        </div>
+    </div>
+    <table class="table-clean">
+        <thead>
+        <tr>
+            <th>العميل</th>
+            <th>المدينة</th>
+            <th>الهاتف</th>
+            <th>عدد الطلبات</th>
+            <th>إجمالي الشراء</th>
+            <th>آخر طلب</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+            <td>
+                <div class="cell-with-avatar">
+                    <span class="mini-avatar" th:text="${#strings.substring(row.customer.name,0,1)}">ع</span>
+                    <div class="cell-stack">
+                        <strong th:text="${row.customer.name}">عميل</strong>
+                        <span dir="ltr" th:text="${row.customer.email}">mail</span>
+                    </div>
+                </div>
+            </td>
+            <td class="muted" th:text="${row.customer.city}">القاهرة</td>
+            <td class="mono" dir="ltr" th:text="${row.customer.phone}">0100</td>
+            <td th:text="${row.orderCount}">0</td>
+            <td class="amount"><span th:text="${#numbers.formatDecimal(row.totalSpent,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+            <td class="muted" th:text="${row.lastOrderAt != null ? #temporals.format(row.lastOrderAt,'dd/MM/yyyy') : '—'}">—</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</th:block>
+</body>
+</html>

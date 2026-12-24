@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('لوحة التحكم','نظرة عامة على أداء المتجر في آخر ٣٠ يوماً','dashboard',~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+<section class="kpi-grid">
+    <article class="card kpi">
+        <div class="kpi-icon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16" stroke-linecap="round"/><path d="M8 15l3-4 3 2 4-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">إجمالي الإيرادات (٣٠ يوم)</span>
+            <strong class="kpi-value"><span th:text="${#numbers.formatDecimal(view.revenue30d,1,'COMMA',0,'POINT')}">0</span> <small>ج.م</small></strong>
+            <span class="kpi-foot" th:classappend="${view.revenueChangePct >= 0} ? 'up' : 'down'">
+                <span th:text="${view.revenueChangePct >= 0 ? '▲' : '▼'}">▲</span>
+                <span th:text="${view.revenueChangePct < 0 ? -view.revenueChangePct : view.revenueChangePct}">0</span>% مقارنة بالشهر السابق
+            </span>
+        </div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l1.5 13H4.5L6 7z" stroke-linejoin="round"/><path d="M9 7a3 3 0 016 0" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">الطلبات (٣٠ يوم)</span>
+            <strong class="kpi-value" th:text="${view.orders30d}">0</strong>
+            <span class="kpi-foot"><span th:text="${view.ordersToday}">0</span> طلب جديد اليوم</span>
+        </div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M9.5 10h5M9.5 14h5" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">متوسط قيمة الطلب</span>
+            <strong class="kpi-value"><span th:text="${#numbers.formatDecimal(view.avgOrderValue,1,'COMMA',0,'POINT')}">0</span> <small>ج.م</small></strong>
+            <span class="kpi-foot"><span th:text="${view.pendingCount}">0</span> طلب قيد التنفيذ</span>
+        </div>
+    </article>
+
+    <article class="card kpi">
+        <div class="kpi-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3l9-16z" stroke-linejoin="round"/><path d="M12 10v4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">أصناف تحتاج إعادة طلب</span>
+            <strong class="kpi-value" th:text="${view.lowStockCount}">0</strong>
+            <span class="kpi-foot">من إجمالي <span th:text="${view.productCount}">0</span> صنف</span>
+        </div>
+    </article>
+</section>
+
+<section class="grid-2">
+    <article class="card panel chart-panel">
+        <header class="panel-head">
+            <div>
+                <h3>الإيرادات اليومية</h3>
+                <p>آخر ١٤ يوماً</p>
+            </div>
+            <span class="chip chip-primary"><span th:text="${#numbers.formatDecimal(view.chartTotal,1,'COMMA',0,'POINT')}">0</span> ج.م</span>
+        </header>
+        <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+    </article>
+
+    <article class="card panel">
+        <header class="panel-head">
+            <div>
+                <h3>حالات الطلبات</h3>
+                <p>توزيع كل الطلبات</p>
+            </div>
+        </header>
+        <div class="chart-wrap small"><canvas id="statusChart"></canvas></div>
+        <ul class="legend">
+            <li th:each="slice : ${view.statusBreakdown}">
+                <span class="dot" th:style="'background:' + ${slice.color}"></span>
+                <span th:text="${slice.label}">حالة</span>
+                <strong th:text="${slice.count}">0</strong>
+            </li>
+        </ul>
+    </article>
+</section>
+
+<section class="grid-2 wide">
+    <article class="card panel">
+        <header class="panel-head">
+            <div>
+                <h3>أحدث الطلبات</h3>
+                <p>آخر ٥ طلبات مسجلة</p>
+            </div>
+            <a class="link" th:href="@{/orders}">عرض الكل ←</a>
+        </header>
+        <table class="table-clean">
+            <thead>
+            <tr>
+                <th>رقم الطلب</th>
+                <th>العميل</th>
+                <th>التاريخ</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${view.recentOrders}">
+                <td><a class="order-no" th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.orderNumber}">ORD</a></td>
+                <td th:text="${order.customer.name}">العميل</td>
+                <td class="muted" th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy')}">01/01/2026</td>
+                <td class="amount"><span th:text="${#numbers.formatDecimal(order.total,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+                <td><span th:class="${order.status.cssClass}" th:text="${order.status.arabicLabel}">حالة</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </article>
+
+    <article class="card panel">
+        <header class="panel-head">
+            <div>
+                <h3>تنبيهات المخزون</h3>
+                <p>أصناف وصلت للحد الأدنى</p>
+            </div>
+            <a class="link" th:href="@{/products(lowOnly=true)}">إدارة المخزون ←</a>
+        </header>
+        <ul class="stock-list">
+            <li th:each="product : ${view.lowStock}">
+                <div class="stock-meta">
+                    <strong th:text="${product.name}">صنف</strong>
+                    <span><span th:text="${product.category}">تصنيف</span> · <span th:text="${product.sku}">SKU</span></span>
+                </div>
+                <span class="chip" th:classappend="${product.stockQuantity == 0} ? 'chip-danger' : 'chip-warning'">
+                    <span th:text="${product.stockQuantity}">0</span> / <span th:text="${product.reorderLevel}">0</span>
+                </span>
+            </li>
+            <li class="empty" th:if="${#lists.isEmpty(view.lowStock)}">كل الأصناف فوق الحد الأدنى.</li>
+        </ul>
+    </article>
+</section>
+
+<script th:inline="javascript">
+    const labels = /*[[${view.chartLabels}]]*/ [];
+    const values = /*[[${view.chartValues}]]*/ [];
+    const statusLabels = /*[[${view.statusLabels}]]*/ [];
+    const statusCounts = /*[[${view.statusCounts}]]*/ [];
+    const statusColors = /*[[${view.statusColors}]]*/ [];
+
+    Chart.defaults.font.family = "Cairo, 'Noto Kufi Arabic', sans-serif";
+    Chart.defaults.color = "#64748b";
+
+    const ctx = document.getElementById('revenueChart');
+    const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
+    gradient.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
+    gradient.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                borderColor: '#2563eb',
+                backgroundColor: gradient,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.38,
+                pointRadius: 3,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#2563eb',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { right: 10, left: 4 } },
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#eef2f9' }, border: { display: false }, ticks: { callback: v => Number(v).toLocaleString('en-US') } },
+                x: { reverse: true, grid: { display: false }, border: { display: false } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{ data: statusCounts, backgroundColor: statusColors, borderWidth: 3, borderColor: '#fff', hoverOffset: 6 }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+
+</th:block>
+</body>
+</html>

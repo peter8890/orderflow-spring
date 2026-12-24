@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('طلب جديد','إنشاء طلب وخصم الكميات من المخزون تلقائياً','orders',~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div style="margin-bottom:14px">
+    <a class="btn btn-ghost" th:href="@{/orders}">← رجوع للطلبات</a>
+</div>
+
+<form method="post" th:action="@{/orders}" th:object="${form}" class="order-form">
+    <div class="alert alert-danger soft-alert" th:if="${error}" th:text="${error}"></div>
+
+    <section class="grid-2 wide">
+        <article class="card panel">
+            <header class="panel-head"><div><h3>بيانات الطلب</h3><p>العميل وبيانات الشحن</p></div></header>
+            <div class="form-grid">
+                <label class="field">
+                    <span>العميل</span>
+                    <select th:field="*{customerId}" class="input">
+                        <option value="0">اختر العميل</option>
+                        <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name} + ' — ' + ${c.city}">عميل</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>مصاريف الشحن (ج.م)</span>
+                    <input type="number" th:field="*{shippingFee}" min="0" step="5" class="input"/>
+                </label>
+                <label class="field full">
+                    <span>ملاحظات</span>
+                    <textarea th:field="*{notes}" rows="3" class="input" placeholder="تعليمات التوصيل أو أي تفاصيل إضافية"></textarea>
+                </label>
+            </div>
+        </article>
+
+        <article class="card panel">
+            <header class="panel-head"><div><h3>ملخص الفاتورة</h3><p>يُحدَّث تلقائياً مع كل تعديل</p></div></header>
+            <div class="totals compact">
+                <div><span>المجموع الفرعي</span><strong id="sumSubtotal">0 ج.م</strong></div>
+                <div><span>ضريبة القيمة المضافة (١٤٪)</span><strong id="sumTax">0 ج.م</strong></div>
+                <div><span>الشحن</span><strong id="sumShipping">75 ج.م</strong></div>
+                <div class="grand"><span>الإجمالي</span><strong id="sumTotal">0 ج.م</strong></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">حفظ الطلب</button>
+        </article>
+    </section>
+
+    <article class="card panel">
+        <header class="panel-head">
+            <div><h3>أصناف الطلب</h3><p>اختر الأصناف والكميات</p></div>
+            <button type="button" class="btn btn-ghost" id="addRow">+ إضافة صنف</button>
+        </header>
+        <table class="table-clean" id="itemsTable">
+            <thead>
+            <tr>
+                <th style="width:44%">الصنف</th>
+                <th style="width:14%">الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody id="itemsBody">
+            <tr th:each="item,it : ${form.items}">
+                <td>
+                    <select th:name="|items[${it.index}].productId|" class="input product-select">
+                        <option value="0">اختر صنفاً</option>
+                        <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"
+                                th:selected="${item.productId != null and p.id == item.productId}">صنف</option>
+                    </select>
+                </td>
+                <td><input type="number" th:name="|items[${it.index}].quantity|" th:value="${item.quantity}" min="1" class="input qty"/></td>
+                <td class="unit-price">—</td>
+                <td class="line-total">—</td>
+                <td><button type="button" class="icon-btn remove-row">×</button></td>
+            </tr>
+            </tbody>
+        </table>
+    </article>
+</form>
+
+<template id="rowTemplate">
+    <tr>
+        <td>
+            <select name="items[__i__].productId" class="input product-select">
+                <option value="0">اختر صنفاً</option>
+                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}">صنف</option>
+            </select>
+        </td>
+        <td><input type="number" name="items[__i__].quantity" value="1" min="1" class="input qty"/></td>
+        <td class="unit-price">—</td>
+        <td class="line-total">—</td>
+        <td><button type="button" class="icon-btn remove-row">×</button></td>
+    </tr>
+</template>
+
+<script th:inline="javascript">
+    const products = /*[[${products}]]*/ [];
+    const prices = {};
+    products.forEach(p => { prices[p.id] = p.unitPrice; });
+
+    const body = document.getElementById('itemsBody');
+    const template = document.getElementById('rowTemplate');
+    let index = body.querySelectorAll('tr').length;
+
+    function money(n) { return Number(n).toLocaleString('en-US') + ' ج.م'; }
+
+    function recalc() {
+        let subtotal = 0;
+        body.querySelectorAll('tr').forEach(row => {
+            const select = row.querySelector('.product-select');
+            const qty = parseInt(row.querySelector('.qty').value || '0', 10);
+            const unit = prices[select.value] || 0;
+            const line = unit * (qty || 0);
+            row.querySelector('.unit-price').textContent = unit ? money(unit) : '—';
+            row.querySelector('.line-total').textContent = unit ? money(line) : '—';
+            subtotal += line;
+        });
+        const tax = Math.round(subtotal * 0.14);
+        const shipping = parseFloat(document.querySelector('input[name="shippingFee"]').value || '0');
+        document.getElementById('sumSubtotal').textContent = money(subtotal);
+        document.getElementById('sumTax').textContent = money(tax);
+        document.getElementById('sumShipping').textContent = money(shipping);
+        document.getElementById('sumTotal').textContent = money(subtotal + tax + shipping);
+    }
+
+    function bind(row) {
+        row.querySelector('.product-select').addEventListener('change', recalc);
+        row.querySelector('.qty').addEventListener('input', recalc);
+        row.querySelector('.remove-row').addEventListener('click', () => {
+            if (body.querySelectorAll('tr').length > 1) { row.remove(); recalc(); }
+        });
+    }
+
+    function addRow() {
+        const html = template.innerHTML.replaceAll('__i__', index++);
+        const wrapper = document.createElement('tbody');
+        wrapper.innerHTML = html.trim();
+        const row = wrapper.firstElementChild;
+        body.appendChild(row);
+        bind(row);
+        recalc();
+    }
+
+    document.getElementById('addRow').addEventListener('click', addRow);
+    document.querySelector('input[name="shippingFee"]').addEventListener('input', recalc);
+    body.querySelectorAll('tr').forEach(bind);
+    recalc();
+</script>
+</th:block>
+</body>
+</html>

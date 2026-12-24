@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('المنتجات والمخزون','أرصدة الأصناف وتنبيهات إعادة الطلب','products',~{::content})}">
+<body>
+<th:block th:fragment="content">
+<section class="kpi-grid three">
+    <article class="card kpi">
+        <div class="kpi-icon indigo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z" stroke-linejoin="round"/><path d="M3 8v8l9 5 9-5V8" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">عدد الأصناف المعروضة</span>
+            <strong class="kpi-value" th:text="${#lists.size(products)}">0</strong>
+            <span class="kpi-foot">حسب الفلتر الحالي</span>
+        </div>
+    </article>
+    <article class="card kpi">
+        <div class="kpi-icon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16" stroke-linecap="round"/><path d="M8 15l3-4 3 2 4-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">قيمة المخزون</span>
+            <strong class="kpi-value"><span th:text="${#numbers.formatDecimal(inventoryValue,1,'COMMA',0,'POINT')}">0</span> <small>ج.م</small></strong>
+            <span class="kpi-foot">بسعر البيع الحالي</span>
+        </div>
+    </article>
+    <article class="card kpi">
+        <div class="kpi-icon amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3l9-16z" stroke-linejoin="round"/><path d="M12 10v4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kpi-body">
+            <span class="kpi-label">تحتاج إعادة طلب</span>
+            <strong class="kpi-value" th:text="${lowStockCount}">0</strong>
+            <span class="kpi-foot">صنف عند الحد الأدنى أو أقل</span>
+        </div>
+    </article>
+</section>
+
+<div class="card">
+    <div class="toolbar">
+        <form method="get" th:action="@{/products}" class="search-form">
+            <input type="hidden" name="lowOnly" value="true" th:if="${lowOnly}"/>
+            <input type="search" name="q" th:value="${query}" placeholder="ابحث بالاسم أو الكود أو التصنيف"/>
+            <button type="submit" class="btn btn-ghost">بحث</button>
+        </form>
+        <a class="btn" th:classappend="${lowOnly} ? 'btn-primary' : 'btn-ghost'"
+           th:href="@{/products(q=${query},lowOnly=${!lowOnly})}">
+            <span th:text="${lowOnly} ? 'عرض كل الأصناف' : 'الأصناف الناقصة فقط'">فلتر</span>
+        </a>
+    </div>
+
+    <table class="table-clean">
+        <thead>
+        <tr>
+            <th>الكود</th>
+            <th>الصنف</th>
+            <th>التصنيف</th>
+            <th>السعر</th>
+            <th>المخزون</th>
+            <th>الحد الأدنى</th>
+            <th>الحالة</th>
+            <th>تعديل المخزون</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td class="mono" th:text="${product.sku}">SKU</td>
+            <td><strong th:text="${product.name}">صنف</strong></td>
+            <td class="muted" th:text="${product.category}">تصنيف</td>
+            <td><span th:text="${#numbers.formatDecimal(product.unitPrice,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+            <td>
+                <div class="stock-bar">
+                    <span class="stock-num" th:text="${product.stockQuantity}">0</span>
+                    <span class="bar">
+                        <i th:style="'width:' + ${T(java.lang.Math).min(100, product.stockQuantity * 100 / T(java.lang.Math).max(1, product.reorderLevel * 3))} + '%'"></i>
+                    </span>
+                </div>
+            </td>
+            <td class="muted" th:text="${product.reorderLevel}">0</td>
+            <td>
+                <span class="chip"
+                      th:classappend="${product.stockQuantity == 0} ? 'chip-danger' : (${product.lowStock} ? 'chip-warning' : 'chip-success')"
+                      th:text="${product.stockQuantity == 0 ? 'نفد' : (product.lowStock ? 'منخفض' : 'متاح')}">متاح</span>
+            </td>
+            <td>
+                <form method="post" th:action="@{/products/{id}/stock(id=${product.id})}" class="inline-form">
+                    <input type="number" name="delta" value="10" class="input tiny"/>
+                    <button type="submit" class="btn btn-ghost tiny-btn">تحديث</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(products)}">
+            <td colspan="8" class="empty">لا توجد أصناف مطابقة.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</th:block>
+</body>
+</html>

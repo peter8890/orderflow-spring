@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, subtitle, active, content)" lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title} + ' · OrderFlow'">OrderFlow</title>
+    <link rel="stylesheet" th:href="@{/lib/bootstrap/bootstrap.rtl.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/site.css}"/>
+    <script th:src="@{/lib/chart/chart.umd.min.js}"></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">OF</div>
+            <div class="brand-text">
+                <strong>OrderFlow</strong>
+                <span>إدارة الطلبات والمخزون</span>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-label">القائمة الرئيسية</span>
+            <a class="nav-item" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-8 9 8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10v10h14V10" stroke-linecap="round"/></svg>
+                لوحة التحكم
+            </a>
+            <a class="nav-item" th:classappend="${active == 'orders'} ? 'active'" th:href="@{/orders}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg>
+                الطلبات
+            </a>
+            <a class="nav-item" th:classappend="${active == 'products'} ? 'active'" th:href="@{/products}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z" stroke-linejoin="round"/><path d="M3 8v8l9 5 9-5V8" stroke-linejoin="round"/></svg>
+                المنتجات والمخزون
+            </a>
+            <a class="nav-item" th:classappend="${active == 'customers'} ? 'active'" th:href="@{/customers}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" stroke-linecap="round"/><path d="M17 11h5M19.5 8.5v5" stroke-linecap="round"/></svg>
+                العملاء
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <div class="user-card">
+                <div class="avatar" th:text="${#strings.substring(adminName,0,1)}">ب</div>
+                <div class="user-meta">
+                    <strong th:text="${adminName}">بيتر جرجس</strong>
+                    <span>مدير النظام</span>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="icon-btn" title="تسجيل الخروج">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 17l5-5-5-5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12H9" stroke-linecap="round"/><path d="M12 4H5v16h7" stroke-linecap="round"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="topbar">
+            <div>
+                <h1 th:text="${title}">لوحة التحكم</h1>
+                <p class="page-sub" th:text="${subtitle}">نظرة عامة</p>
+            </div>
+            <div class="topbar-meta">
+                <span class="date-chip" th:text="${todayLabel}">التاريخ</span>
+                <a class="btn btn-primary" th:if="${active == 'orders'}" th:href="@{/orders/new}">+ طلب جديد</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="alert alert-success soft-alert" th:if="${flash}" th:text="${flash}"></div>
+            <div class="alert alert-danger soft-alert" th:if="${flashError}" th:text="${flashError}"></div>
+            <th:block th:replace="${content}"/>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/lib/bootstrap/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

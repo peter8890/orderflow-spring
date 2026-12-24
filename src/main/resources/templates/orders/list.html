@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('الطلبات','متابعة كل الطلبات وتحديث حالتها','orders',~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div class="card">
+    <div class="toolbar">
+        <div class="tabs">
+            <a class="tab" th:href="@{/orders}" th:classappend="${#strings.isEmpty(ordersPage.status)} ? 'active'">
+                الكل <span th:text="${ordersPage.totalAllStatuses}">0</span>
+            </a>
+            <a class="tab" th:href="@{/orders(status='PENDING')}" th:classappend="${ordersPage.status == 'PENDING'} ? 'active'">
+                قيد الانتظار <span th:text="${ordersPage.countsByStatus['PENDING']}">0</span>
+            </a>
+            <a class="tab" th:href="@{/orders(status='CONFIRMED')}" th:classappend="${ordersPage.status == 'CONFIRMED'} ? 'active'">
+                مؤكد <span th:text="${ordersPage.countsByStatus['CONFIRMED']}">0</span>
+            </a>
+            <a class="tab" th:href="@{/orders(status='SHIPPED')}" th:classappend="${ordersPage.status == 'SHIPPED'} ? 'active'">
+                تم الشحن <span th:text="${ordersPage.countsByStatus['SHIPPED']}">0</span>
+            </a>
+            <a class="tab" th:href="@{/orders(status='DELIVERED')}" th:classappend="${ordersPage.status == 'DELIVERED'} ? 'active'">
+                تم التسليم <span th:text="${ordersPage.countsByStatus['DELIVERED']}">0</span>
+            </a>
+            <a class="tab" th:href="@{/orders(status='CANCELLED')}" th:classappend="${ordersPage.status == 'CANCELLED'} ? 'active'">
+                ملغي <span th:text="${ordersPage.countsByStatus['CANCELLED']}">0</span>
+            </a>
+        </div>
+        <form method="get" th:action="@{/orders}" class="search-form">
+            <input type="hidden" name="status" th:value="${ordersPage.status}" th:if="${!#strings.isEmpty(ordersPage.status)}"/>
+            <input type="search" name="q" th:value="${ordersPage.query}" placeholder="ابحث برقم الطلب أو اسم العميل"/>
+            <button type="submit" class="btn btn-ghost">بحث</button>
+        </form>
+    </div>
+
+    <table class="table-clean">
+        <thead>
+        <tr>
+            <th>رقم الطلب</th>
+            <th>العميل</th>
+            <th>التاريخ</th>
+            <th>الأصناف</th>
+            <th>الإجمالي</th>
+            <th>الحالة</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="order : ${ordersPage.orders}">
+            <td><a class="order-no" th:href="@{/orders/{id}(id=${order.id})}" th:text="${order.orderNumber}">ORD</a></td>
+            <td>
+                <div class="cell-stack">
+                    <strong th:text="${order.customer.name}">العميل</strong>
+                    <span th:text="${order.customer.city}">المدينة</span>
+                </div>
+            </td>
+            <td class="muted" th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy')}">01/01/2026</td>
+            <td><span th:text="${order.itemCount}">0</span> قطعة</td>
+            <td class="amount"><span th:text="${#numbers.formatDecimal(order.total,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+            <td><span th:class="${order.status.cssClass}" th:text="${order.status.arabicLabel}">حالة</span></td>
+            <td class="row-actions"><a class="link" th:href="@{/orders/{id}(id=${order.id})}">عرض</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(ordersPage.orders)}">
+            <td colspan="7" class="empty">لا توجد طلبات مطابقة لهذا البحث.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="pager">
+        <span>عرض <span th:text="${#lists.size(ordersPage.orders)}">0</span> من <span th:text="${ordersPage.totalCount}">0</span> طلب</span>
+        <div class="pager-buttons">
+            <a class="btn btn-ghost" th:classappend="${ordersPage.page <= 1} ? 'disabled'"
+               th:href="@{/orders(page=${ordersPage.page - 1},q=${ordersPage.query},status=${ordersPage.status})}">السابق</a>
+            <span class="page-num"><span th:text="${ordersPage.page}">1</span> / <span th:text="${ordersPage.totalPages}">1</span></span>
+            <a class="btn btn-ghost" th:classappend="${ordersPage.page >= ordersPage.totalPages} ? 'disabled'"
+               th:href="@{/orders(page=${ordersPage.page + 1},q=${ordersPage.query},status=${ordersPage.status})}">التالي</a>
+        </div>
+    </div>
+</div>
+</th:block>
+</body>
+</html>

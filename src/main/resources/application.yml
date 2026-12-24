@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: orderflow
+  datasource:
+    url: jdbc:h2:mem:orderflow;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  thymeleaf:
+    cache: false
+
+app:
+  admin:
+    email: admin@orderflow.local
+    password: Admin@123
+    display-name: بيتر جرجس
+
+logging:
+  level:
+    org.hibernate.SQL: warn

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: page('تفاصيل الطلب ' + ${order.orderNumber},'بيانات الطلب والأصناف وإدارة الحالة','orders',~{::content})}">
+<body>
+<th:block th:fragment="content">
+<div style="margin-bottom:14px">
+    <a class="btn btn-ghost" th:href="@{/orders}">← رجوع للطلبات</a>
+</div>
+
+<section class="grid-2 wide">
+    <article class="card panel">
+        <header class="panel-head">
+            <div>
+                <h3 th:text="${order.orderNumber}">ORD</h3>
+                <p>أُنشئ في <span th:text="${#temporals.format(order.createdAt,'dd/MM/yyyy HH:mm')}">01/01/2026</span></p>
+            </div>
+            <span th:class="${order.status.cssClass}" th:text="${order.status.arabicLabel}">حالة</span>
+        </header>
+
+        <table class="table-clean">
+            <thead>
+            <tr>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${order.items}">
+                <td>
+                    <div class="cell-stack">
+                        <strong th:text="${item.product.name}">صنف</strong>
+                        <span th:text="${item.product.sku}">SKU</span>
+                    </div>
+                </td>
+                <td th:text="${item.quantity}">1</td>
+                <td><span th:text="${#numbers.formatDecimal(item.unitPrice,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+                <td class="amount"><span th:text="${#numbers.formatDecimal(item.lineTotal,1,'COMMA',0,'POINT')}">0</span> ج.م</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div><span>المجموع الفرعي</span><strong><span th:text="${#numbers.formatDecimal(order.subtotal,1,'COMMA',0,'POINT')}">0</span> ج.م</strong></div>
+            <div><span>ضريبة القيمة المضافة (١٤٪)</span><strong><span th:text="${#numbers.formatDecimal(order.tax,1,'COMMA',0,'POINT')}">0</span> ج.م</strong></div>
+            <div><span>الشحن</span><strong><span th:text="${#numbers.formatDecimal(order.shippingFee,1,'COMMA',0,'POINT')}">0</span> ج.م</strong></div>
+            <div class="grand"><span>الإجمالي المستحق</span><strong><span th:text="${#numbers.formatDecimal(order.total,1,'COMMA',0,'POINT')}">0</span> ج.م</strong></div>
+        </div>
+    </article>
+
+    <div class="side-stack">
+        <article class="card panel">
+            <header class="panel-head"><div><h3>بيانات العميل</h3></div></header>
+            <div class="info-list">
+                <div><span>الاسم</span><strong th:text="${order.customer.name}">العميل</strong></div>
+                <div><span>المدينة</span><strong th:text="${order.customer.city}">المدينة</strong></div>
+                <div><span>الهاتف</span><strong dir="ltr" th:text="${order.customer.phone}">0100</strong></div>
+                <div><span>البريد</span><strong dir="ltr" th:text="${order.customer.email}">mail</strong></div>
+            </div>
+        </article>
+
+        <article class="card panel">
+            <header class="panel-head"><div><h3>تحديث الحالة</h3><p>الخطوة التالية المتاحة لهذا الطلب</p></div></header>
+            <p class="muted small-pad" th:if="${#sets.isEmpty(nextStatuses)}">لا توجد خطوة تالية؛ الطلب في حالة نهائية.</p>
+            <div class="action-row" th:unless="${#sets.isEmpty(nextStatuses)}">
+                <form th:each="next : ${nextStatuses}" th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                    <input type="hidden" name="status" th:value="${next}"/>
+                    <button type="submit" class="btn"
+                            th:classappend="${next.name() == 'CANCELLED'} ? 'btn-outline-danger' : 'btn-primary'"
+                            th:text="${next.actionLabel}">تحديث</button>
+                </form>
+            </div>
+            <div class="note-box" th:if="${order.notes}">
+                <strong>ملاحظات:</strong> <span th:text="${order.notes}">—</span>
+            </div>
+        </article>
+    </div>
+</section>
+</th:block>
+</body>
+</html>
